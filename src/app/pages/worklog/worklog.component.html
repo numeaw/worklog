@@ -1,0 +1,474 @@
+<div class="page">
+  <header class="header">
+    <h2>Worklog</h2>
+    <!-- ตัวกรองสถานะ: ใช้ id จาก statusOptions -->
+    <!-- <div class="filters">
+      <button class="chip"
+              [class.active]="filterStatusId === 'all'"
+              (click)="setFilter('all')">ทั้งหมด</button>
+
+      <button *ngFor="let s of statusOptions"
+              class="chip"
+              [ngClass]="{ 'todo': s.id== 1, 'doing': s.id==2, 'blocked': s.id==3, 'done': s.id==4 }"
+              [class.active]="filterStatusId === s.id"
+              (click)="setFilter(s.id)">
+        {{ s.name_th }}
+      </button>
+    </div> -->
+  </header>
+  <!-- ฟอร์มเพิ่มงาน: เลือกสถานะด้วย status_id -->
+  <form (ngSubmit)="addTask()" #taskForm="ngForm" class="card form">
+    <div class="row row-3">
+      <input
+        type="text"
+        [(ngModel)]="newTask"
+        name="title"
+        placeholder="ชื่องาน"
+        required
+      />
+      <!-- <input
+        type="text"
+        [(ngModel)]="assigner"
+        name="assigner"
+        placeholder="คนให้งาน"
+      /> -->
+      <select [(ngModel)]="assigner"
+              name="assigner"
+              class="ui-control auto-fit">
+        <option [ngValue]="''">— คนให้งาน (ไม่ระบุ) —</option>
+        <option *ngFor="let t of titleOptions" [ngValue]="t">
+          {{ t }}
+        </option>
+      </select>
+
+      <select [(ngModel)]="newStatusId" name="status_id" required>
+        <option *ngFor="let s of statusOptions" [value]="s.id">
+          {{ s.name_th }}
+        </option>
+      </select>
+    </div>
+    <!-- -------------------------- -->
+    <!-- แสดงตัวอย่างรูปก่อนส่ง -->
+    <div class="preview-row" *ngIf="imagePreviews.length">
+      <img *ngFor="let src of imagePreviews" [src]="src" alt="preview" class="thumb">
+    </div>
+    <div class="row">
+      <!-- <input
+        type="text"
+        [(ngModel)]="newDetail"
+        name="detail"
+        placeholder="รายละเอียด (ถ้ามี)"
+      /> -->
+      <textarea [(ngModel)]="newDetail"  name="detail" class="ui-control ui-textarea"  placeholder="รายละเอียด (ถ้ามี)" rows="2" style="width:100%; resize: vertical;">
+              </textarea>
+      <input
+        type="datetime-local"
+        [(ngModel)]="assignedAt"
+        name="assigned_at"
+      />
+    </div>
+    <!-- ------------------------------ -->
+    <!-- เลือกรูป (ได้หลายรูป) -->
+    <div class="row row-3">
+      <input type="file" class="file-input"
+            accept="image/*" multiple (change)="onFilesSelected($event)" />
+
+      <select class="ui-control"
+              [(ngModel)]="courtId"
+              name="court_id">
+        <option [ngValue]="null" disabled selected>— ศาล —</option>
+        <option *ngFor="let c of courtOptions" [ngValue]="c.id">
+          {{ c.name }}
+        </option>
+      </select>
+
+      <button type="submit" [disabled]="taskForm.invalid">เพิ่มงาน</button>
+    </div>
+<!--  -->
+  </form>
+
+<!-- ช่องค้นหา + ฟิลเตอร์สถานะ (แถวเดียวกัน) -->
+<div class="card toolbar">
+  <div class="toolbar-inner">
+    <!-- ขวา: ตัวกรองสถานะ -->
+    <div class="filters chips-inline">
+      <button class="chip all pinned"
+              [class.active]="filterStatusId === 'all'"
+              (click)="setFilter('all')">
+        ทั้งหมด
+      </button>
+      <button class="chip all pinned"
+              [class.active]="whenFilter === 'today'"
+              (click)="setWhen('today')">
+        วันนี้
+      </button>
+      <!-- ✅ ปุ่มใหม่: สถานะ 1–3 -->
+      <button class="chip open"
+              [class.active]="filterStatusId === 'open'"
+              (click)="setFilter('open')">
+        ยังไม่เสร็จ
+      </button>
+
+
+      <button *ngFor="let s of statusOptions"
+              class="chip"
+              [ngClass]="{ 'todo': s.id==1, 
+              'doing': s.id==2, 
+              'blocked': s.id==3, 
+              'wait_test': s.id==4, 
+              'wait_deploy': s.id==5, 
+              'done': s.id==6 
+              }"
+              [class.active]="filterStatusId === s.id"
+              (click)="setFilter(s.id)">
+        {{ s.name_th }}
+      </button>
+    </div>
+
+  </div>
+ <div class="toolbar-inner">
+  <!-- ซ้าย: ช่องค้นหา -->
+    <input
+      type="text"
+      [(ngModel)]="searchTerm"
+      (input)="searchData()"
+      placeholder="🔍 ค้นหางาน..."
+      class="search-input"
+      aria-label="ค้นหางาน"
+    />
+    <!-- ⬇ ช่วงวันที่รับงาน -->
+    <div class="date-filters">
+      <span class="label">รับ:</span>
+      <input type="date" class="date-input"
+             [(ngModel)]="assignedFrom"
+             (change)="applyFilters()" />
+      <span>–</span>
+      <input type="date" class="date-input"
+             [(ngModel)]="assignedTo"
+             (change)="applyFilters()" />
+
+      <button class="chip ghost"
+              *ngIf="assignedFrom || assignedTo"
+              (click)="clearAssignedRange()">
+        ล้าง
+      </button>
+    </div>
+    <!-- ⬇ เพิ่มตัวกรองช่วงวันเสร็จงาน -->
+    <div class="date-filters">
+      <span class="label">วันที่เสร็จ:</span>
+      <input type="date" class="date-input"
+             [(ngModel)]="finishedFrom"
+             (change)="applyFilters()" />
+      <span>–</span>
+      <input type="date" class="date-input"
+             [(ngModel)]="finishedTo"
+             (change)="applyFilters()" />
+
+      <button class="chip ghost"
+              *ngIf="finishedFrom || finishedTo"
+              (click)="clearFinishedRange()">
+        ล้างช่วง
+      </button>
+    </div>
+  </div>
+</div>
+
+  <!-- ตารางรายการงาน -->
+<div class="card" style="margin-top: 4px;">
+    <table class="table" *ngIf="filteredTasks.length > 0; else noData" aria-label="ตารางรายการงาน">
+      <thead>
+        <tr>
+          <th style="width: 3%;">ID</th>
+          <th style="width: 10%;">ชื่องาน</th>
+          <th style="width: 10%;">ศาล</th>
+          <th style="width: 20%;">รายละเอียด</th>
+          <th style="width: 10%;">คนให้งาน</th>            <!-- ✅ ใหม่ -->
+          <th style="width: 10%;">วันที่รับงาน</th>          <!-- ✅ ใหม่ -->
+          <th style="width: 5%;">ทำมาแล้ว (วัน)</th>
+          <th style="width: 6%;">วันค้าง</th>
+          <th style="width: 10%;">สถานะ</th>
+          <th style="width: 4%;">แก้ไข</th>
+          <th style="width: 3%;">จัดเก็บ</th>
+          <th style="width: 3%;">วันนี้</th>
+          <th style="width: 3%;">เสร็จแล้ว</th>
+          <th style="width: 3%;">ลบ</th>
+        </tr>
+      </thead>
+      <tbody>
+      <tr *ngFor="let task of (filteredTasks | slice:pageStart:pageEnd)" [class.row-today]="isTouchedToday(task)">
+       <!-- <tr *ngFor="let task of filteredTasks" [class.row-today]="isTouchedToday(task)"> -->
+          <td class="text-center">{{ task.id }}</td>
+          <!-- ชื่องาน -->
+          <td class="title-cell">
+            <ng-container *ngIf="editingId === task.id; else viewTitle">
+              <input type="text" class="ui-control" [(ngModel)]="editModel!.title" />
+            </ng-container>
+            <ng-template #viewTitle>
+              <span class="title">{{ task.title }}</span>
+            </ng-template>
+          </td>
+          <!-- ศาล -->
+          <td class="text-left">
+            <ng-container *ngIf="editingId === task.id; else viewCourt">
+              <select class="ui-control" [(ngModel)]="editModel!.court_id">
+                <option [ngValue]="null">— ศาล —</option>
+                <option *ngFor="let c of courtOptions" [ngValue]="c.id">{{ c.name }}</option>
+              </select>
+            </ng-container>
+            <ng-template #viewCourt>
+              {{ courtNameById(task.court_id) }}
+            </ng-template>
+          </td>
+          <!-- รายละเอียด + รูป -->
+          <td class="text-left">
+            <ng-container *ngIf="editingId === task.id; else viewDetail">
+              <!-- <input type="text" [(ngModel)]="editModel!.detail" placeholder="รายละเอียด"/> -->
+              <textarea [(ngModel)]="editModel!.detail" class="ui-control ui-textarea"  placeholder="รายละเอียด" rows="2" style="width:100%; resize: vertical;">
+              </textarea>
+              <!-- เพิ่มไฟล์ใหม่ -->
+              <div class="row" style="margin-top:6px;">
+                <input type="file" accept="image/*" multiple (change)="onEditFilesSelected($event)" />
+              </div>
+              <!-- พรีวิวไฟล์ที่จะเพิ่ม -->
+              <div class="preview-row" *ngIf="editPreviews.length">
+                <img *ngFor="let src of editPreviews" [src]="src" alt="preview" class="thumb">
+              </div>
+              <!-- ไฟล์เดิม (แสดงอย่างเดียว) -->
+              <div class="thumbs" *ngIf="task.attachments?.length">
+                <a *ngFor="let a of task.attachments" [href]="a.file_path" target="_blank" rel="noopener">
+                  <img [src]="a.file_path" [alt]="a.file_name" class="thumb">
+                </a>
+              </div>
+            </ng-container>
+            <!-- ...ภายใน <td> ของคอลัมน์รายละเอียด เดิมมี ng-template #viewDetail -->
+            <ng-template #viewDetail>
+              <!-- ทำให้คลิกทั้งบล็อก -->
+              <div class="detail-clickable" style="cursor: pointer;" (click)="openDetail(task)" title="คลิกเพื่อดูรายละเอียดและรูปแนบ">
+                <span>
+                  {{ (task.detail || '-') | slice:0:50 }}
+                  <ng-container *ngIf="(task.detail?.length || 0) > 50">…</ng-container>
+                </span>
+                <div class="thumbs" *ngIf="task.attachments?.length">
+                  <a *ngFor="let a of task.attachments" [href]="a.file_path" target="_blank" rel="noopener" (click)="$event.stopPropagation()">
+                    <img [src]="a.file_path" [alt]="a.file_name" class="thumb">
+                  </a>
+                </div>
+              </div>
+            </ng-template>
+          </td>
+          <!-- คนให้งาน -->
+          <td>
+            <ng-container *ngIf="editingId === task.id; else viewAssigner">
+              <select class="ui-control"
+                      [(ngModel)]="editModel!.assigner">
+                 <option [ngValue]="''">— คนให้งาน (ไม่ระบุ) —</option>
+                <option *ngFor="let a of titleOptions" [value]="a">
+                  {{ a }}
+                </option>
+              </select>
+            </ng-container>
+            <ng-template #viewAssigner>{{ task.assigner || '-' }}</ng-template>
+          </td>
+          <!-- วันที่ให้งาน -->
+          <td>
+            <ng-container *ngIf="editingId === task.id; else viewAssignedAt">
+              <input type="datetime-local"  class="ui-control" [(ngModel)]="editModel!.assigned_at" />
+            </ng-container>
+            <ng-template #viewAssignedAt>
+              {{ (task.assigned_at|| null) | thaiDate:'dd/MM/yyyy HH:mm'  }}
+            </ng-template>
+          </td>
+          <!-- ทำมาแล้ว (วัน) -->
+          <td class="text-center">
+            <span style="cursor: pointer;" (click)="loadWorkDays(task)">{{ task.work_days ?? 0 }}</span>
+          </td>
+          <!-- วันค้าง -->
+          <td class="text-center">{{ daysOpen(task) }}</td>
+          <!-- สถานะ -->
+          <td  class="text-left">
+            <ng-container *ngIf="editingId === task.id; else viewStatus">
+              <select [(ngModel)]="editModel!.status_id" class="ui-control">
+                <option *ngFor="let s of statusOptions" [value]="s.id">{{ s.name_th }}</option>
+              </select>
+            </ng-container>
+            <ng-template #viewStatus>
+              <button class="chip"
+                      [ngClass]="{
+                        'todo':    statusById(task.status_id)?.id === 1,
+                        'doing':   statusById(task.status_id)?.id === 2,
+                        'blocked': statusById(task.status_id)?.id === 3,
+                        'wait_test': statusById(task.status_id)?.id === 4,
+                        'wait_deploy': statusById(task.status_id)?.id === 5,
+                        'done':    statusById(task.status_id)?.id === 6
+                      }"
+                      (click)="openLogs(task)"
+                      type="button"
+                      title="ดูประวัติการเปลี่ยนสถานะ">
+                {{ statusById(task.status_id)?.name_th || '-' }}
+              </button>
+            </ng-template>
+          </td>
+
+          <!-- การจัดการ -->
+          <td>
+            <i class="fa fa-edit" (click)="startEdit(task)" title="แก้ไข"></i>
+          </td>
+          <td>
+            <i class="fa fa-save" (click)="saveEdit()" title="บันทึก"></i>
+          </td>
+          <td>
+            <i class="fa fa-calendar"  (click)="markWorkedToday(task)" title="ทำวันนี้"></i>
+          </td>
+          <td>
+            <i class="fa fa-check" (click)="markDone(task)" title="ทำเสร็จ"></i>
+          </td>
+          <td>
+            <i class="fa fa-trash" (click)="deleteTask(task.id)" title="ลบ"></i>
+          </td>
+        </tr>
+      </tbody>  
+    </table>
+    <div class="pager" *ngIf="filteredTasks.length">
+      <button class="chip ghost" (click)="prevPage()" [disabled]="page === 1" aria-label="หน้าก่อนหน้า">« ก่อนหน้า</button>
+
+      <span class="pager-info">
+        หน้า {{ page }} / {{ totalPages }}
+        <small>— รวม {{ filteredTasks.length }} รายการ, หน้าละ {{ pageSize }}</small>
+      </span>
+
+      <button class="chip ghost" (click)="nextPage()" [disabled]="page === totalPages" aria-label="หน้าถัดไป">ถัดไป »</button>
+    </div>
+    <!-- Modal: Task Status Logs -->
+    <div class="modal-backdrop" *ngIf="showLogModal" (click)="closeLogs()"></div>
+    <div class="modal" *ngIf="showLogModal" role="dialog" aria-modal="true" aria-label="ประวัติการเปลี่ยนสถานะ">
+      <div class="modal-header">
+        <h3>ประวัติสถานะ — {{ activeTaskTitle }}</h3>
+        <button class="icon-close" (click)="closeLogs()" title="ปิด" type="button">✕</button>
+      </div>
+
+      <div class="modal-body" *ngIf="!logLoading && !logError">
+        <table class="log-table" *ngIf="logs.length > 0; else noLog">
+          <thead>
+            <tr>
+              <th>เวลา</th>
+              <th>จาก</th>
+              <th>เป็น</th>
+              <!-- <th>โดย</th> -->
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let lg of logs">
+              <td>{{ lg.changed_at  || null | thaiDate:'dd/MM/yyyy HH:mm' }}</td>
+              <td>
+                <span class="chip" [ngClass]="{ 'todo': lg.old_status_id == 1, 'doing': lg.old_status_id ==2, 'blocked': lg.old_status_id ==3,
+                'wait_test': lg.old_status_id==4, 
+                'wait_deploy': lg.old_status_id==5, 
+                'done': lg.old_status_id ==6 }">
+                <!-- <span [ngClass]="['badge', (statusById(lg.old_status_id || undefined)?.code || '')]"> -->
+                  {{ statusById(lg.old_status_id || undefined)?.name_th || '-' }}
+                </span>
+              </td>
+              <td>
+                <span class="chip" [ngClass]="{ 'todo': lg.new_status_id == 1, 'doing': lg.new_status_id ==2, 'blocked': lg.new_status_id ==3, 
+                'wait_test': lg.new_status_id==4, 
+                'wait_deploy': lg.new_status_id==5, 
+                'done': lg.new_status_id ==6 }">
+                <!-- <span [ngClass]="['badge', (statusById(lg.new_status_id)?.code || '')]"> -->
+                  {{ statusById(lg.new_status_id)?.name_th || '-' }}
+                </span>
+              </td>
+              <!-- <td>{{ lg.changed_by || '-' }}</td> -->
+            </tr>
+          </tbody>
+        </table>
+        <ng-template #noLog>
+          <div class="empty">ยังไม่มีประวัติการเปลี่ยนสถานะ</div>
+        </ng-template>
+      </div>
+
+      <div class="modal-body" *ngIf="logLoading">
+        กำลังโหลด...
+      </div>
+      <div class="modal-body error" *ngIf="logError">
+        {{ logError }}
+      </div>
+    </div>
+    <ng-template #noData>
+      <div class="empty">
+        <div>ยังไม่มีงานที่ตรงตัวกรอง</div>
+      </div>
+    </ng-template>
+  </div>
+  <!--  -->
+  <!-- Modal: Task Detail -->
+  <div class="modal-backdrop" *ngIf="showDetailModal" (click)="closeDetail()"></div>
+  <div class="modal" *ngIf="showDetailModal" role="dialog" aria-modal="true" aria-label="รายละเอียดงาน">
+    <div class="modal-header">
+      <h3>
+        รายละเอียดงาน — {{ detailTask?.title || '-' }}
+      </h3>
+      <button class="icon-close" (click)="closeDetail()" title="ปิด" type="button">✕</button>
+    </div>
+    <div class="modal-body" *ngIf="detailTask">
+      <div style="display:grid; gap:10px;">
+        <div>
+          <div style="font-size:12px; color:#6b7280; margin-bottom:4px;">สถานะ</div>
+          <span class="chip" [ngClass]="{ 'todo': detailTask.status_id == 1, 'doing': detailTask.status_id ==2, 'blocked': detailTask.status_id ==3, 'done': detailTask.status_id ==4 }">
+            {{ statusById(detailTask.status_id)?.name_th || '-' }}
+          </span>
+        </div>
+
+        <div>
+          <div style="font-size:12px; color:#6b7280; margin-bottom:4px;">คนให้งาน</div>
+          <div>{{ detailTask.assigner || '-' }}</div>
+        </div>
+
+        <div>
+          <div style="font-size:12px; color:#6b7280; margin-bottom:4px;">วันที่รับงาน</div>
+          <div>{{ (detailTask.assigned_at || null) | thaiDate:'dd/MM/yyyy HH:mm' }}</div>
+        </div>
+
+        <div>
+          <div style="font-size:12px; color:#6b7280; margin-bottom:4px;">รายละเอียด</div>
+          <div style="white-space:pre-line">{{ detailTask.detail || '-' }}</div>
+        </div>
+        <div>
+          <div style="font-size:12px; color:#6b7280; margin:8px 0 4px;">ทำวันไหนบ้าง</div>
+            <div *ngIf="detailWorkDays?.length; else noWorkDays">
+              <ul style="margin:0; padding-left:18px;">
+                <li *ngFor="let d of detailWorkDays">
+                  {{ d.date | thaiDate:'dd/MM/yyyy' }}
+                  <small *ngIf="d.note">— {{ d.note }}</small>
+                </li>
+              </ul>
+            </div>
+            <ng-template #noWorkDays>
+              <div class="empty">ยังไม่มีบันทึกวันทำงาน</div>
+            </ng-template>
+          </div>
+        <div *ngIf="detailTask?.attachments?.length">
+          <div style="font-size:12px; color:#6b7280; margin-bottom:8px;">รูปแนบ ({{ detailTask.attachments?.length }} ไฟล์)</div>
+            <div class="thumbs">
+            <a *ngFor="let a of detailTask.attachments">
+              <img [src]="a.file_path" title="ดับเบิ้ลคลิกเพื่อเปิด {{a.file_name}}"
+                  (dblclick)="openImage(a.file_path)">
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!--  -->
+  <!-- Toast Notification -->
+  <!-- Toast Notification -->
+  <div class="toast"
+      *ngIf="toastVisible"
+      [class.success]="toastType === 'success'"
+      [class.error]="toastType === 'error'"
+      [class.info]="toastType === 'info'"
+      role="alert" aria-live="assertive">
+    <span class="toast-icon" [ngClass]="toastIcon"></span>
+    <span class="toast-text">{{ toastMessage }}</span>
+  </div>
+  <!--  -->
+</div>

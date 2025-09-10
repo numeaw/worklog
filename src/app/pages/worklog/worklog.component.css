@@ -1,0 +1,323 @@
+:host { display: block; }
+
+.page {
+  max-width: 1300px;
+  margin: 24px auto;
+  padding: 0 16px;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  color: #222;
+  background: #f0f4f8; /* เทาอ่อนอมฟ้า */
+}
+
+/* Header */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.header h2 { margin: 0; font-weight: 700; letter-spacing: .2px; }
+
+/* Filters & chips */
+.filters { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.chip {
+  border: 1px solid #ddd;
+  background: #fff;
+  padding: 6px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 13px;
+  transition: .15s;
+}
+.chip.active { border-color: #4f46e5; color: #4f46e5; }
+.chip.todo    { border-color: #999;    color: #555; }
+.chip.doing   { border-color: #0ea5e9; color: #0ea5e9; }
+.chip.blocked { border-color: #ef4444; color: #ef4444; }
+.chip.done    { border-color: #22c55e; color: #22c55e; }
+
+/* Card (รวมเหลือบล็อกเดียว) */
+.card {
+  background: #fff;
+  border: 1px solid #dbeafe;
+  border-radius: 14px;
+  box-shadow: 0 2px 6px rgba(30,58,138,0.08);
+  padding: 14px;
+}
+
+/* Form */
+.form { margin-bottom: 14px; display: grid; gap: 10px; }
+.form .row { display: grid; grid-template-columns: 1fr 210px; gap: 10px; }
+.form input, .form select, .form button {
+  height: 38px; padding: 0 12px; border: 1px solid #ddd; border-radius: 10px; outline: none; font-size: 14px;
+}
+.form input:focus, .form select:focus { border-color: #4f46e5; box-shadow: 0 0 0 3px rgba(79,70,229,.1); }
+.form button { background: #4f46e5; color: #fff; border: none; font-weight: 600; }
+.form button[disabled] { opacity: .6; cursor: not-allowed; }
+
+/* Table */
+.table { width: 100%; border-collapse: separate; border-spacing: 0 8px; table-layout: fixed; }
+.table thead th {
+  text-align: left; font-size: 12px; font-weight: 700; color: #1e3a8a;
+  background: #e5f0fb; padding: 0 10px 6px; border-bottom: 1px solid #eee; height: 40px;
+  vertical-align: middle;
+}
+.table tbody tr { background: #fafafa; transition: .12s; }
+.table tbody td { padding: 10px; border-top: 1px solid #eee; border-bottom: 1px solid #eee; }
+.table tbody tr:hover { background: #f5f5ff; }
+.table th, .table td { overflow: hidden; text-overflow: ellipsis; vertical-align: top; }
+
+.title-cell .title { font-weight: 600; }
+
+/* Badge */
+.badge {
+  display: inline-block; padding: 4px 10px; border-radius: 999px;
+  font-size: 12px; font-weight: 700; background: #eee; color: #444;
+}
+.badge.todo    { background: #eee;    color: #555; }
+.badge.doing   { background: #e0f2fe; color: #0369a1; }
+.badge.blocked { background: #fee2e2; color: #991b1b; }
+.badge.done    { background: #dcfce7; color: #166534; }
+.badge.link { border: none; cursor: pointer; background: #eee; padding: 4px 10px; border-radius: 999px; font-weight: 700; }
+
+/* Actions */
+.actions { display: flex; gap: 8px; align-items: center; }
+.actions select { height: 32px; border-radius: 8px; padding: 0 10px; }
+.actions .ghost {
+  background: #fff; color: #111; border: 1px solid #ddd; height: 32px; border-radius: 8px; padding: 0 10px;
+}
+.actions .danger {
+  background: #ef4444; color: #fff; border: none; height: 32px; border-radius: 8px; padding: 0 10px;
+  width: auto; display: inline-block; white-space: nowrap; cursor: pointer;
+}
+.actions .success {
+  background: #28a745; color: #fff; border: none; height: 32px; border-radius: 8px; padding: 0 10px;
+  width: auto; display: inline-block; white-space: nowrap; cursor: pointer;
+}
+
+/* Empty */
+.empty { text-align: center; color: #777; padding: 28px 8px; }
+
+/* Buttons (utility) */
+button { padding: 6px 12px; border: none; border-radius: 4px; color: #fff; cursor: pointer; }
+button.primary   { background-color: #2563eb; }
+button.warning   { background-color: #ffc107; color: #212529; }
+button.danger    { background-color: #dc3545; }
+button.info      { background-color: #17a2b8; }
+button.secondary { background-color: #6c757d; }
+button.primary:hover   { background-color: #2563eb; }
+button.success:hover   { background-color: #1e7e34; }
+button.warning:hover   { background-color: #e0a800; }
+button.danger:hover    { background-color: #bd2130; }
+button.info:hover      { background-color: #117a8b; }
+button.secondary:hover { background-color: #545b62; }
+
+/* Icons */
+i.fa { cursor: pointer; margin: 0 4px; font-size: 18px; padding: 6px; border-radius: 50%; transition: 0.2s; }
+i.fa-edit { color: #0d6efd; }
+i.fa-check { color: #198754; }
+i.fa-trash { color: #dc3545; }
+i.fa:hover { background: rgba(0,0,0,0.05); }
+
+/* Detail clickable */
+.detail-clickable { cursor: pointer; border-radius: 8px; padding: 4px; transition: background .15s ease; }
+.detail-clickable:hover { background: #eef2ff; }
+
+/* Attachments (table cell) */
+.preview-row, .thumbs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+.thumb { width: 24px; height: 24px; object-fit: cover; border-radius: 6px; border: 1px solid #e5e7eb; }
+
+/* Modal */
+.modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 999; }
+.modal {
+  position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  width: min(720px, 92vw); max-height: 80vh; overflow: auto;
+  background: #fff; border: 1px solid #e7e7e7; border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.15); z-index: 1000;
+}
+.modal-header { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid #eee; }
+.modal-header h3 { margin: 0; font-size: 18px; }
+.modal-header .icon-close { border: none; background: transparent; font-size: 18px; cursor: pointer; }
+.modal-body { padding: 12px 16px; }
+.modal-body.error { color: #b91c1c; }
+
+/* Modal: log table */
+.log-table { width: 100%; border-collapse: collapse; }
+.log-table th, .log-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #f0f0f0; }
+.log-table thead th { font-size: 12px; color: #1e3a8a; background: #e5f0fb; }
+
+/* Modal: image thumbs (ย่อให้พอดีหน้า) */
+.modal .thumbs { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; justify-content: flex-start; }
+.modal .thumbs img {
+  width: 650px; object-fit: cover;
+  border-radius: 8px; border: 1px solid #e5e7eb; transition: transform 0.2s;
+}
+.modal .thumbs img:hover { transform: scale(1.05); }
+
+/* Form row of 3 fields */
+.form .row.row-3 {
+  display: grid;
+  grid-template-columns: minmax(260px, 1fr) max-content 210px; /* ⬅️ คอลัมน์กลางตามเนื้อหา */
+  gap: 10px;
+  align-items: center;
+}
+
+.form .row.row-3 select { width: 100%; }
+@media (max-width: 900px) {
+  .form .row.row-3 { grid-template-columns: 1fr 1fr; }
+  .form .row.row-3 select { grid-column: 1 / -1; }
+}
+
+/* Toolbar (search + filter) */
+.card.toolbar { padding: 12px 14px; }
+.toolbar-inner { display: flex; align-items: center; gap: 12px; }
+.search-input {
+  flex: 0 0 220px; max-width: 100%; height: 38px; padding: 0 12px;
+  border: 1px solid #ddd; border-radius: 10px; font-size: 14px;
+}
+.chips-inline {
+  margin-left: auto; display: flex; align-items: center; gap: 8px;
+  flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 4px;
+}
+.chips-inline::-webkit-scrollbar { height: 8px; }
+.chips-inline::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+.chip { white-space: nowrap; }
+
+/* โทนชิปตามสถานะ (ฟ้า–เทา) */
+.chip.todo    { border-color:#9ca3af; color:#4b5563; background:#f3f4f6; }
+.chip.doing   { border-color:#0ea5e9; color:#0369a1; background:#e0f2fe; }
+.chip.blocked { border-color:#ef4444; color:#991b1b; background:#fee2e2; }
+.chip.done    { border-color:#22c55e; color:#166534; background:#dcfce7; }
+.chip.active { box-shadow: 0 0 0 3px rgba(59,130,246,.12); border-color: currentColor; }
+
+.chip.wait_deploy{ border-color:#f59e0b; color:#92400e; background:#fef3c7; } /* รอ up โปรแกรม */
+.chip.wait_test{ border-color:#22d3ee; color:#155e75; background:#cffafe; } /* รอเทส */
+.filters .chip:hover { filter: brightness(0.98); }
+
+@media (max-width: 768px) {
+  .toolbar-inner { flex-wrap: wrap; }
+  .search-input { flex: 1 1 100%; }
+  .chips-inline { width: 100%; }
+}
+
+/* Toast */
+.toast {
+  position: fixed; top: 16px; right: 16px; z-index: 1100;
+  padding: 10px 14px; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.12);
+  color: #fff; font-weight: 600; letter-spacing: 0.2px; animation: toast-in .18s ease-out;
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(255,255,255,0.35); text-shadow: 0 1px 1px rgba(0,0,0,0.25);
+  display: flex; align-items: center; gap: 10px;
+}
+.toast.success { background: rgba(34,197,94,.78); }
+.toast.error   { background: rgba(239,68,68,.78); }
+.toast.info    { background: rgba(14,165,233,.78); }
+.toast-icon { color: currentColor; }
+.toast.success, .toast.error, .toast.info { color: #fff; }
+
+@keyframes toast-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+
+/* UI control (ใช้ให้ input/textarea เหมือนฟอร์มบน) */
+.ui-control {
+  width: 100%; height: 38px; padding: 0 12px; border: 1px solid #ddd; border-radius: 10px;
+  font-size: 14px; outline: none; background: #fff; box-sizing: border-box;
+}
+.ui-control:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,.12); }
+.ui-textarea {
+  min-height: 38px; height: auto; padding: 8px 12px; resize: vertical; box-sizing: border-box;
+}
+/* กันล้นในเซลล์ตาราง */
+.table td .ui-control, .table td .ui-textarea { width: 100%; max-width: 100%; box-sizing: border-box; }
+/* ให้ select กว้างตามข้อความ แต่มีขั้นต่ำกันบีบ */
+.ui-control.auto-fit {
+  width: max-content;      /* ให้พอดีกับข้อความ */
+  min-width: 140px;        /* กันสั้นเกินไป */
+  justify-self: start;     /* ชิดซ้ายของคอลัมน์ */
+  white-space: nowrap;     /* ไม่ตัดบรรทัดใน option */
+}
+/* ชิป "ยังไม่เสร็จ (1–3)" โทนส้มพาสเทล */
+.chip.open {
+  background: #FFEBD6;   /* ส้มพาสเทลอ่อน */
+  border-color: #F6B98A; /* ส้มอ่อนสำหรับขอบ */
+  color: #9A4300;        /* ส้มเข้มอ่านง่าย */
+}
+.chip.open:hover {
+  background: #FFE1C4;   /* โฮเวอร์อุ่นขึ้นนิด */
+  filter: none;
+}
+/* ตอน active ใช้วงแหวนส้มใส แทนฟ้า */
+.chip.open.active {
+  box-shadow: 0 0 0 3px rgba(251, 146, 60, 0.22); /* ส้มใส */
+  border-color: currentColor;
+}
+/* ปุ่ม "ทั้งหมด" โทนสีน้ำเงินพาสเทล */
+.chip.all {
+  background: #E7F0FF;   /* ฟ้า-น้ำเงินพาสเทลอ่อน */
+  border-color: #93C5FD; /* ขอบฟ้าอ่อน */
+  color: #1E3A8A;        /* น้ำเงินเข้มอ่านง่าย */
+}
+.chip.all:hover {
+  background: #E0EAFF;
+}
+
+/* ตอน active ให้เน้นวงแหวนสีน้ำเงิน และปรับสีนิดหน่อย */
+.chip.all.active {
+  background: #DBEAFE;
+  color: #1D4ED8;
+  border-color: currentColor;
+  box-shadow: 0 0 0 3px rgba(59,130,246,.2);
+}
+
+/* ทำให้ปุ่ม "ทั้งหมด" ติดซ้ายเสมอในแถบที่เลื่อนซ้าย-ขวาได้ */
+.chips-inline { position: relative; }
+.chips-inline .chip.pinned {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  margin-right: 6px;
+  /* ไม่ override background เพื่อให้ยังคงโทนสีน้ำเงินของ .chip.all */
+  box-shadow:
+    8px 0 10px -8px rgba(0,0,0,0.08),
+   -8px 0 10px -8px rgba(0,0,0,0.04);
+}
+
+
+.text-center { text-align: center; }
+.text-left { text-align: left; }
+/* แถวที่ถูกแตะต้องวันนี้: แถบซ้ายฟ้าอ่อน + พื้นหลังจาง ๆ */
+.row-today::before { content: none !important; }
+
+/* วิธีที่นิ่งสุด: ใส่แถบซ้ายใน "เซลล์แรก" ของแถวนั้น */
+.row-today {
+  background:
+    linear-gradient(90deg, #3b82f6 0 4px, transparent 4px 0),
+    #eef6ff !important;
+}
+
+.row-today td:first-child { box-shadow: inset 4px 0 0 #3b82f6; } /* แถบซ้าย 4px แบบไม่ดันคอลัมน์ */
+/* ไอคอนทำวันนี้ โทนส้มพาสเทล */
+i.fa-calendar { color: #f59e0b; }        /* amber */
+i.fa-calendar:hover { background: rgba(0,0,0,0.05); }
+.date-filters {
+  display: flex; align-items: center; gap: 8px;
+}
+.date-filters .label { font-size: 13px; color: #475569; }
+.date-input {
+  height: 38px; padding: 0 10px;
+  border: 1px solid #ddd; border-radius: 10px;
+  font-size: 14px;
+}
+.date-input:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59,130,246,.12);
+}
+.chip.ghost { background:#fff; border:1px solid #ddd; color:#334155; }
+.pager {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: flex-end;
+  padding: 10px 4px 2px;
+}
+.pager .pager-info { color:#475569; font-size: 13px; }
+.pager .chip.ghost[disabled] { opacity: .5; cursor: not-allowed; }
